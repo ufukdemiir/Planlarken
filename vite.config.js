@@ -1,16 +1,13 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
-import tailwindcss from '@tailwindcss/vite'
 
-// https://vite.dev/config/
+// GitHub Pages alt dizininde (/Planlarken/) çalışması için göreli base
 export default defineConfig({
-  plugins: [
-    react(),
-    tailwindcss()
-  ],
-  base: './', // GitHub Pages uyumluluğu için
+  plugins: [react()],
+  base: './',
   build: {
     outDir: 'dist',
-    sourcemap: false
+    sourcemap: false,
+    chunkSizeWarningLimit: 900
   }
 })

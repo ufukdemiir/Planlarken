@@ -1,199 +1,175 @@
-import React, { useState, useEffect } from 'react';
-import './index.css';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Eye, Gift, Pencil } from 'lucide-react';
 
-import { Header }       from './components/Header';
-import { ControlPanel } from './components/ControlPanel/ControlPanel';
-import { LiveCanvas }   from './components/Canvas/LiveCanvas';
+import { Header } from './components/Header';
+import { Panel } from './components/Panel/Panel';
+import { Preview } from './components/Canvas/Preview';
+import { About, Footer } from './components/About';
+import { UsageModal, DisclaimerModal, LinksModal, BookmarkModal } from './components/Modals/Modals';
 
-import { UsageModal }      from './components/Modals/UsageModal';
-import { DisclaimerModal } from './components/Modals/DisclaimerModal';
-import { LinksModal }      from './components/Modals/LinksModal';
-import { BookmarkModal }   from './components/Modals/BookmarkModal';
+import { buildBlankData, buildDefaultData } from './lib/defaults';
+import { clearStoredData, loadData, loadPrefs, sanitizeData, saveData, savePrefs } from './lib/storage';
+import { exportCsv, exportIcs, exportImage, exportJson, exportPdf } from './lib/exporters';
+import { getPageSize, THEMES } from './lib/style';
 
-import { loadProjectData, saveProjectData, clearProjectData } from './utils/storage';
-import { defaultProjectData } from './utils/defaultData';
-import { exportToPdf }   from './utils/exportPdf';
-import { exportToCsv }   from './utils/exportCsv';
-import { exportToIcs }   from './utils/exportIcs';
+const MAX_IMPORT_BYTES = 5 * 1024 * 1024;
+
+const initialTheme = (prefs) => {
+  if (prefs.theme) return prefs.theme;
+  try {
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  } catch {
+    return 'light';
+  }
+};
 
 export default function App() {
-  const [data, setData]     = useState(() => loadProjectData());
-  const [theme, setTheme]   = useState('light'); // Varsayilan: Aydinlik Mod
-  const [mobileTab, setMobileTab] = useState('control');
+  const [prefs, setPrefs] = useState(loadPrefs);
+  const [data, setData] = useState(loadData);
+  const [theme, setTheme] = useState(() => initialTheme(loadPrefs()));
+  const [tab, setTab] = useState('plan');
+  const [mobileView, setMobileView] = useState('edit');
+  const [modal, setModal] = useState(null);
+  const [busy, setBusy] = useState(null);
+  const [scale, setScale] = useState(3);
+  const [pages, setPages] = useState(1);
+  const [toast, setToast] = useState('');
+  const pageRef = useRef(null);
+  const toastTimer = useRef(null);
 
-  const [modals, setModals] = useState({
-    usage: false, disclaimer: false, links: false, bookmark: false
-  });
+  const notify = useCallback((msg) => {
+    setToast(msg);
+    clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToast(''), 3200);
+  }, []);
 
-  // LocalStorage Senkronizasyonu
-  useEffect(() => { saveProjectData(data); }, [data]);
-
-  // Tema Efekti
+  // Otomatik kayıt (yalnızca kullanıcı izin verdiyse, yalnızca bu tarayıcıya)
   useEffect(() => {
-    const html = document.documentElement;
-    if (theme === 'dark') {
-      html.classList.add('dark');
-    } else {
-      html.classList.remove('dark');
-    }
+    if (prefs.autosave) saveData(data);
+  }, [data, prefs.autosave]);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    const meta = document.querySelector('meta[name="color-scheme"]');
+    if (meta) meta.setAttribute('content', theme);
   }, [theme]);
 
-  // Klavye Kisayollari
-  useEffect(() => {
-    const handler = (e) => {
-      const ctrl = e.ctrlKey || e.metaKey;
-      if (ctrl && e.key === 'p') { e.preventDefault(); handleExportPdf(); }
-      if (ctrl && e.key === 's') { e.preventDefault(); handleExportJson(); }
-    };
-    window.addEventListener('keydown', handler);
-    return () => window.removeEventListener('keydown', handler);
-  }, [data]);
-
-  const openModal  = (k) => setModals(p => ({ ...p, [k]: true }));
-  const closeModal = (k) => setModals(p => ({ ...p, [k]: false }));
-
-  // Veri Isaretcileri
-  const update = (partial) => setData(p => ({ ...p, ...partial }));
-
-  const handleExportPdf = () => exportToPdf();
-
-  const handleExportJson = () => {
-    const str = JSON.stringify(data, null, 2);
-    const blob = new Blob([str], { type: 'application/json;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = (data.projectMeta.title || 'Planlarken') + '.json';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+  const toggleTheme = () => {
+    const next = theme === 'dark' ? 'light' : 'dark';
+    setTheme(next);
+    const p = { ...prefs, theme: next };
+    setPrefs(p);
+    savePrefs(p);
   };
 
-  const handleExportCsv = () =>
-    exportToCsv(data.projectMeta, data.categories, data.items,
-      (data.projectMeta.title || 'Planlarken') + '.csv');
+  const setAutosave = (on) => {
+    const p = { ...prefs, autosave: on };
+    setPrefs(p);
+    savePrefs(p);
+    if (!on) clearStoredData();
+    notify(on ? 'Otomatik kayıt açıldı (yalnızca bu tarayıcıda).' : 'Otomatik kayıt kapatıldı; kayıtlı veri silindi.');
+  };
 
-  const handleExportIcs = () =>
-    exportToIcs(data.projectMeta, data.categories, data.items,
-      (data.projectMeta.title || 'Planlarken') + '.ics');
+  /* ─── Dışa aktarma ─── */
+  const onExport = async (kind) => {
+    try {
+      if (kind === 'json') { exportJson(data); return; }
+      if (kind === 'csv') { if (!exportCsv(data)) notify('Dışa aktarılacak görev ya da not yok.'); return; }
+      if (kind === 'ics') { if (!exportIcs(data)) notify('Takvime aktarılacak görev ya da not yok.'); return; }
+      const root = pageRef.current;
+      if (!root) { notify('Önizleme hazır değil, lütfen tekrar deneyin.'); return; }
+      setBusy(kind);
+      if (kind === 'pdf') await exportPdf(root, data, scale);
+      else await exportImage(root, data, kind, scale);
+      notify(kind === 'pdf' ? 'PDF indirildi.' : kind === 'png' ? 'PNG indirildi.' : 'JPEG indirildi.');
+    } catch (err) {
+      console.error(err);
+      notify('Çıktı oluşturulamadı. Çözünürlüğü düşürüp tekrar deneyin.');
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const onPrint = () => window.print();
+
+  /* ─── İçe aktarma / sıfırlama ─── */
+  const onImportFile = async (file) => {
+    if (file.size > MAX_IMPORT_BYTES) { notify('Dosya çok büyük (en fazla 5 MB).'); return; }
+    try {
+      const parsed = sanitizeData(JSON.parse(await file.text()));
+      if (!parsed) { notify('Geçersiz yedek dosyası.'); return; }
+      setData(parsed);
+      notify('Yedek yüklendi.');
+    } catch {
+      notify('Dosya okunamadı. Planlarken’den indirilen bir JSON seçin.');
+    }
+  };
+
+  const onNewBlank = () => {
+    if (window.confirm('Mevcut plan silinip boş bir plan açılacak. Devam edilsin mi?')) {
+      const blank = buildBlankData();
+      setData({ ...blank, style: data.style });
+      setTab('plan');
+    }
+  };
+  const onLoadSample = () => {
+    if (window.confirm('Mevcut plan silinip örnek plan yüklenecek. Devam edilsin mi?')) {
+      setData(buildDefaultData());
+    }
+  };
+  const onClearStored = () => {
+    if (window.confirm('Bu tarayıcıdaki kayıtlı plan silinsin mi? (Ekrandaki plan sayfa yenilenene kadar açık kalır.)')) {
+      clearStoredData();
+      notify('Kayıtlı veri silindi.');
+    }
+  };
+
+  const size = getPageSize(data.meta);
+  const pageBg = (THEMES[data.style.themeId] || THEMES.minimalist).bg;
+  const exportProps = {
+    busy, pages, scale, setScale, onExport, onPrint, onImportFile, onNewBlank, onLoadSample,
+    autosave: prefs.autosave, setAutosave, onClearStored
+  };
+
+  const showView = (v) => {
+    setMobileView(v);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   return (
-    <div style={{ minHeight: '100vh', background: 'var(--bg-base)', color: 'var(--text-primary)', transition: 'all 0.3s' }}>
-
-      {/* ── Header ── */}
-      <Header
-        theme={theme}
-        onToggleTheme={() => setTheme(t => t === 'light' ? 'dark' : 'light')}
-        onOpenUsage={()      => openModal('usage')}
-        onOpenDisclaimer={()  => openModal('disclaimer')}
-        onOpenLinks={()       => openModal('links')}
-        onOpenBookmark={()    => openModal('bookmark')}
-        activeMobileTab={mobileTab}
-        setActiveMobileTab={setMobileTab}
-      />
-
-      {/* ── Ana Icerik ── */}
-      <main style={{
-        maxWidth: '1280px', margin: '0 auto',
-        padding: '24px 24px 48px',
-        display: 'grid',
-        gridTemplateColumns: '340px 1fr',
-        gap: '20px',
-        alignItems: 'start'
-      }}>
-        {/* Sol: Kontrol Paneli */}
-        <div style={{
-          position: 'sticky',
-          top: '76px',
-          maxHeight: 'calc(100vh - 92px)',
-          overflowY: 'auto',
-          display: mobileTab === 'control' ? 'block' : 'none'
-        }}
-          className="desktop-show"
-        >
-          <ControlPanel
-            projectMeta={data.projectMeta}
-            categories={data.categories}
-            items={data.items}
-            onChangeMeta={projectMeta => update({ projectMeta })}
-            onAddCategory={cat => update({ categories: [...data.categories, cat] })}
-            onDeleteCategory={id => {
-              if (data.categories.length <= 1) { alert('En az bir kategori olmalidir.'); return; }
-              update({
-                categories: data.categories.filter(c => c.id !== id),
-                items: data.items.filter(i => i.categoryId !== id)
-              });
-            }}
-            onAddItem={item => update({ items: [item, ...data.items] })}
-            onToggleComplete={id => update({
-              items: data.items.map(i => i.id === id ? { ...i, completed: !i.completed } : i)
-            })}
-            onDeleteItem={id => update({ items: data.items.filter(i => i.id !== id) })}
-            onExportPdf={handleExportPdf}
-            onExportJson={handleExportJson}
-            onExportCsv={handleExportCsv}
-            onExportIcs={handleExportIcs}
-            onImportJson={parsed => setData(parsed)}
-            onResetDefault={() => {
-              if (window.confirm('Tum veriler silinip ornek veri yuklenecek. Devam edilsin mi?')) {
-                clearProjectData();
-                setData(defaultProjectData);
-              }
-            }}
-          />
-        </div>
-
-        {/* Sag: Canli Onizleme */}
-        <div style={{ display: mobileTab === 'preview' ? 'block' : 'block' }}
-          className="canvas-area"
-        >
-          <LiveCanvas
-            projectMeta={data.projectMeta}
-            categories={data.categories}
-            items={data.items}
-          />
-        </div>
-      </main>
-
-      {/* ── Modallar ── */}
-      <UsageModal      isOpen={modals.usage}      onClose={() => closeModal('usage')} />
-      <DisclaimerModal isOpen={modals.disclaimer} onClose={() => closeModal('disclaimer')} />
-      <LinksModal      isOpen={modals.links}      onClose={() => closeModal('links')} />
-      <BookmarkModal   isOpen={modals.bookmark}   onClose={() => closeModal('bookmark')} />
-
-      {/* ── Responsive CSS ── */}
+    <div className={mobileView === 'edit' ? 'm-hide-stage' : 'm-hide-panel'}>
+      {/* Yazdırma kâğıdı: tarayıcı yazdırma penceresi seçili boyut ve yönü kullanır */}
       <style>{`
-        @media (max-width: 768px) {
-          main {
-            grid-template-columns: 1fr !important;
-          }
-          .desktop-show {
-            position: static !important;
-            max-height: none !important;
-          }
-          .canvas-area {
-            display: ${mobileTab === 'preview' ? 'block' : 'none'} !important;
-          }
-          .desktop-show {
-            display: ${mobileTab === 'control' ? 'block' : 'none'} !important;
-          }
-          .lg-hide {
-            display: flex !important;
-          }
-        }
-        @media (min-width: 769px) {
-          .lg-hide {
-            display: none !important;
-          }
-          .desktop-show {
-            display: block !important;
-          }
-          .canvas-area {
-            display: block !important;
-          }
+        @page { size: ${size.wMm}mm ${size.hMm}mm; margin: ${pages > 1 ? '8mm 0' : '0'}; }
+        @media print {
+          html, body { background: ${pageBg} !important; }
+          #page-root { width: ${size.wMm}mm !important; min-height: ${pages > 1 ? 0 : size.hMm - 1}mm !important; }
         }
       `}</style>
+
+      <Header theme={theme} onToggleTheme={toggleTheme} onOpen={setModal} />
+
+      <div className="mobile-note no-print"><Gift size={14} aria-hidden="true" /> Ücretsiz · Hesap yok · Verileriniz yalnızca cihazınızda</div>
+
+      <div className="layout">
+        <Panel tab={tab} setTab={setTab} data={data} setData={setData} exportProps={exportProps} />
+        <Preview data={data} pageRef={pageRef} onPages={setPages} />
+      </div>
+
+      <About />
+      <Footer />
+
+      <nav className="mobile-bar no-print" aria-label="Görünüm">
+        <button type="button" className={mobileView === 'edit' ? 'on' : ''} onClick={() => showView('edit')}><Pencil size={16} /> Düzenle</button>
+        <button type="button" className={mobileView === 'preview' ? 'on' : ''} onClick={() => showView('preview')}><Eye size={16} /> Önizleme</button>
+      </nav>
+
+      <UsageModal open={modal === 'usage'} onClose={() => setModal(null)} />
+      <DisclaimerModal open={modal === 'disclaimer'} onClose={() => setModal(null)} />
+      <LinksModal open={modal === 'links'} onClose={() => setModal(null)} />
+      <BookmarkModal open={modal === 'bookmark'} onClose={() => setModal(null)} />
+
+      {toast && <div className="toast no-print" role="status" aria-live="polite">{toast}</div>}
     </div>
   );
 }

@@ -1,46 +1,76 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="tr">
   <head>
     <meta charset="UTF-8" />
-    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 
-    <!-- SEO Primary -->
-    <title>Planlarken — Yazdırılabilir Zaman Haritası ve Planlayıcı</title>
-    <meta name="title" content="Planlarken — Yazdırılabilir Zaman Haritası ve Planlayıcı" />
-    <meta name="description" content="1 günden 10 yıla kadar tarih aralığınızı dinamik olarak görselleştirin. Hedef, görev ve etkinliklerinizi şık, yazdırılabilir zaman haritalarına dönüştürün. PDF, JSON, CSV ve ICS formatlarında indirin." />
-    <meta name="keywords" content="planlarken, yazdırılabilir planlayıcı, printable planner, zaman haritası, hedef takibi, roadmap, timeline, pdf planlayıcı, görev yönetimi" />
+    <title>Planlarken — Ücretsiz Yazdırılabilir Planlayıcı ve Takvim Oluşturucu</title>
+    <meta name="description" content="1 saatten 50 yıla kadar istediğiniz zaman aralığını seçin, görev ve notlarınızı ekleyin; şık planlayıcınızı PDF, PNG veya JPEG olarak indirip yazdırın. Ücretsiz, hesap gerektirmez, veri saklamaz." />
+    <meta name="keywords" content="yazdırılabilir planlayıcı, printable planner, ücretsiz takvim, zaman haritası, yıllık plan, aylık takvim, günlük program, hedef planlayıcı, PDF planlayıcı, duvar takvimi, planlarken" />
     <meta name="author" content="Ufuk Demir" />
-    <meta name="robots" content="index, follow" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#EA580C" />
     <link rel="canonical" href="https://ufukdemiir.github.io/Planlarken/" />
 
-    <!-- Favicon & Manifest -->
+    <!-- Simgeler -->
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
-    <link rel="apple-touch-icon" href="./favicon.svg" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <link rel="manifest" href="./site.webmanifest" />
-    <meta name="theme-color" content="#F97316" />
 
-    <!-- Open Graph -->
+    <!-- Open Graph / Twitter -->
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://ufukdemiir.github.io/Planlarken/" />
-    <meta property="og:title" content="Planlarken — Yazdırılabilir Zaman Haritası ve Planlayıcı" />
-    <meta property="og:description" content="Geleceğinizi planlarken karmaşaya yer yok. Dinamik zaman haritaları oluşturun, PDF olarak indirin." />
-    <meta property="og:image" content="https://ufukdemiir.github.io/Planlarken/favicon.svg" />
-    <meta property="og:locale" content="tr_TR" />
     <meta property="og:site_name" content="Planlarken" />
-
-    <!-- Twitter -->
+    <meta property="og:locale" content="tr_TR" />
+    <meta property="og:url" content="https://ufukdemiir.github.io/Planlarken/" />
+    <meta property="og:title" content="Planlarken — Ücretsiz Yazdırılabilir Planlayıcı" />
+    <meta property="og:description" content="1 saatten 50 yıla kadar zaman aralığını seç, görevlerini ve notlarını ekle, şık bir sayfa olarak PDF, PNG veya JPEG indir. Ücretsiz ve veri saklamaz." />
+    <meta property="og:image" content="https://ufukdemiir.github.io/Planlarken/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Planlarken ile hazırlanmış örnek aylık takvim çıktısı" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Planlarken — Yazdırılabilir Zaman Haritası" />
-    <meta name="twitter:description" content="Geleceğinizi planlarken karmaşaya yer yok." />
+    <meta name="twitter:title" content="Planlarken — Ücretsiz Yazdırılabilir Planlayıcı" />
+    <meta name="twitter:description" content="Zaman aralığını seç, planını gir, şık bir sayfa olarak indir. Ücretsiz, veri saklamaz." />
+    <meta name="twitter:image" content="https://ufukdemiir.github.io/Planlarken/og-image.png" />
 
-    <!-- Google Fonts: Playfair Display + Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <!-- Yapılandırılmış veri -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Planlarken",
+        "url": "https://ufukdemiir.github.io/Planlarken/",
+        "description": "1 saatten 50 yıla kadar istediğiniz zaman aralığı için görev ve notlarınızı girip PDF, PNG veya JPEG olarak indirebileceğiniz ücretsiz yazdırılabilir planlayıcı.",
+        "applicationCategory": "ProductivityApplication",
+        "operatingSystem": "Web (tüm modern tarayıcılar)",
+        "inLanguage": "tr",
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "TRY" },
+        "author": { "@type": "Person", "name": "Ufuk Demir", "url": "https://github.com/ufukdemiir" }
+      }
+    </script>
+
+    <style>
+      /* İlk boyama: uygulama yüklenene kadar görünen sade iskelet */
+      html, body { margin: 0; background: #FAF8F5; color: #1C1917; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }
+      @media (prefers-color-scheme: dark) { html, body { background: #121214; color: #F4F4F5; } }
+      .boot { max-width: 720px; margin: 0 auto; padding: 72px 20px; }
+      .boot h1 { font-family: Georgia, serif; font-size: 34px; margin: 0 0 12px; }
+      .boot p { line-height: 1.6; opacity: .8; }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <main class="boot">
+        <h1>Planlarken</h1>
+        <p>
+          1 saatten 50 yıla kadar istediğiniz zaman aralığını seçin, görevlerinizi ve notlarınızı ekleyin; şık, yazdırılabilir planlayıcınızı
+          PDF, PNG veya JPEG olarak indirin. Tamamen ücretsiz, hesap gerektirmez ve veri saklamaz.
+        </p>
+        <noscript><p><strong>Planlarken’in çalışması için tarayıcınızda JavaScript etkin olmalıdır.</strong></p></noscript>
+      </main>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

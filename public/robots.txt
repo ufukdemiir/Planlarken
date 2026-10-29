@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ufukdemiir.github.io/Planlarken/sitemap.xml

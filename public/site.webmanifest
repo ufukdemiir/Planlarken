@@ -1,17 +1,16 @@
 {
-  "name": "Planlarken - Dinamik Zaman Haritası & Yazdırılabilir Planlayıcı",
+  "name": "Planlarken — Yazdırılabilir Planlayıcı",
   "short_name": "Planlarken",
-  "description": "Geleceğinizi planlarken karmaşaya yer yok. Sunucusuz, gizlilik odaklı, yüksek çözünürlüklü yazdırılabilir PDF ve takvim üretici.",
+  "description": "1 saatten 50 yıla kadar zaman aralığını seç, planını gir, şık bir sayfa olarak PDF, PNG veya JPEG indir. Ücretsiz ve veri saklamaz.",
+  "lang": "tr",
   "start_url": "./",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#18181B",
-  "theme_color": "#F97316",
+  "background_color": "#FAF8F5",
+  "theme_color": "#EA580C",
   "icons": [
-    {
-      "src": "favicon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
-    }
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
   ]
 }

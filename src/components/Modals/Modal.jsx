@@ -1,77 +1,58 @@
-import React, { useEffect, useRef } from 'react';
+import { useEffect, useId, useRef } from 'react';
 import { X } from 'lucide-react';
 
-export const Modal = ({ isOpen, onClose, title, children, wide = false }) => {
+const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+/**
+ * Erişilebilir modal: ESC ile kapanır, odağı içeride tutar, kapanınca odağı geri verir.
+ */
+export const Modal = ({ open, onClose, title, icon: Icon, wide = false, children }) => {
   const overlayRef = useRef(null);
+  const dialogRef = useRef(null);
+  const titleId = useId();
 
   useEffect(() => {
-    if (!isOpen) return;
-    const onKey = (e) => { if (e.key === 'Escape') onClose(); };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [isOpen, onClose]);
+    if (!open) return undefined;
+    const previous = document.activeElement;
+    const dialog = dialogRef.current;
+    dialog?.querySelector(FOCUSABLE)?.focus();
 
-  if (!isOpen) return null;
+    const onKey = (e) => {
+      if (e.key === 'Escape') { e.stopPropagation(); onClose(); return; }
+      if (e.key !== 'Tab' || !dialog) return;
+      const nodes = [...dialog.querySelectorAll(FOCUSABLE)];
+      if (nodes.length === 0) return;
+      const first = nodes[0];
+      const last = nodes[nodes.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    };
+    document.addEventListener('keydown', onKey);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.body.style.overflow = prevOverflow;
+      if (previous && typeof previous.focus === 'function') previous.focus();
+    };
+  }, [open, onClose]);
+
+  if (!open) return null;
 
   return (
     <div
+      className="overlay no-print"
       ref={overlayRef}
-      onClick={(e) => { if (e.target === overlayRef.current) onClose(); }}
-      style={{
-        position: 'fixed', inset: 0, zIndex: 9999,
-        background: 'rgba(0,0,0,0.45)',
-        backdropFilter: 'blur(6px)',
-        display: 'flex', alignItems: 'center', justifyContent: 'center',
-        padding: '16px'
-      }}
+      onMouseDown={(e) => { if (e.target === overlayRef.current) onClose(); }}
     >
-      <div
-        className="modal-in"
-        style={{
-          background: 'var(--bg-card)',
-          border: '1px solid var(--border)',
-          borderRadius: '20px',
-          boxShadow: '0 25px 50px -12px rgba(0,0,0,0.25)',
-          width: '100%',
-          maxWidth: wide ? '680px' : '480px',
-          maxHeight: '90vh',
-          overflow: 'hidden',
-          display: 'flex',
-          flexDirection: 'column'
-        }}
-      >
-        {/* Modal Baslik */}
-        <div style={{
-          display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-          padding: '20px 24px 16px',
-          borderBottom: '1px solid var(--border)'
-        }}>
-          <h2 className="font-serif" style={{
-            fontSize: '18px', fontWeight: '700',
-            color: 'var(--text-primary)', letterSpacing: '-0.02em'
-          }}>
-            {title}
-          </h2>
-          <button
-            onClick={onClose}
-            aria-label="Kapat"
-            title="Kapat (ESC)"
-            style={{
-              background: 'none', border: 'none', cursor: 'pointer',
-              padding: '6px', borderRadius: '8px',
-              color: 'var(--text-muted)', display: 'flex'
-            }}
-            onMouseEnter={e => { e.currentTarget.style.background = 'var(--bg-muted)'; e.currentTarget.style.color = 'var(--text-primary)'; }}
-            onMouseLeave={e => { e.currentTarget.style.background = 'none'; e.currentTarget.style.color = 'var(--text-muted)'; }}
-          >
-            <X size={18} />
+      <div className={`modal${wide ? ' wide' : ''}`} role="dialog" aria-modal="true" aria-labelledby={titleId} ref={dialogRef}>
+        <div className="modal-head">
+          <h2 id={titleId}>{Icon && <Icon size={20} />}{title}</h2>
+          <button type="button" className="icon-btn" style={{ width: 34, height: 34 }} onClick={onClose} aria-label="Kapat" title="Kapat (Esc)">
+            <X size={17} />
           </button>
         </div>
-
-        {/* Modal Icerik */}
-        <div style={{ padding: '20px 24px 24px', overflowY: 'auto', flex: 1 }}>
-          {children}
-        </div>
+        <div className="modal-body">{children}</div>
       </div>
     </div>
   );
