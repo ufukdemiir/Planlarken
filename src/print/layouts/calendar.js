@@ -30,15 +30,27 @@ export const calendar = (sheet, ctx, box, page) => {
   const chipH = u * 1.62;
   const gap = u * 0.18;
 
-  for (let w = 0; w < weeks; w++) {
-    const y = gridTop + w * rowH;
+  const weekOf = (w) => {
     const dates = Array.from({ length: 7 }, (_, i) => addDays(first, w * 7 + i));
-    const active = dates.map((d) => d >= page.from && d <= page.to);
+    return { y: gridTop + w * rowH, dates, active: dates.map((d) => d >= page.from && d <= page.to) };
+  };
+
+  // Katmanlar altta üste: zemin → ızgara çizgileri → görev şeritleri ve yazılar.
+  // Çizgiler şeritlerin altında kalır; birden çok güne yayılan bir şerit çizgilerle bölünmez.
+  for (let w = 0; w < weeks; w++) {
+    const { y, dates, active } = weekOf(w);
+    dates.forEach((date, i) => {
+      if (!active[i] || isWeekend(ctx, date)) sheet.rect(box.x + cw * i, y, cw, rowH, { fill: theme.shade });
+    });
+  }
+  for (let w = 0; w <= weeks; w++) rule(sheet, ctx, box.x, gridTop + w * rowH, box.x + box.w, gridTop + w * rowH, true);
+  for (let i = 1; i < 7; i++) rule(sheet, ctx, box.x + cw * i, gridTop, box.x + cw * i, box.y + box.h, true);
+
+  for (let w = 0; w < weeks; w++) {
+    const { y, dates, active } = weekOf(w);
 
     dates.forEach((date, i) => {
       const x = box.x + cw * i;
-      if (!active[i]) sheet.rect(x, y, cw, rowH, { fill: theme.shade });
-      else if (isWeekend(ctx, date)) sheet.rect(x, y, cw, rowH, { fill: theme.shade });
       const { d, m } = parseKey(date);
       const face = ctx.titleFace(700);
       const base = y + numSize * 0.98;
@@ -130,7 +142,5 @@ export const calendar = (sheet, ctx, box, page) => {
     }
   }
 
-  for (let w = 0; w <= weeks; w++) rule(sheet, ctx, box.x, gridTop + w * rowH, box.x + box.w, gridTop + w * rowH, true);
-  for (let i = 1; i < 7; i++) rule(sheet, ctx, box.x + cw * i, gridTop, box.x + cw * i, box.y + box.h, true);
   frame(sheet, ctx, box.x, gridTop, box.w, box.h - headH, { r: 0, strong: true });
 };

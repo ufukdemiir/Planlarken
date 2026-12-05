@@ -100,23 +100,23 @@ export class Sheet {
     const lines = [];
     let line = '';
     let i = 0;
+    let trimmed = false;
     const widthNow = () => (lines.length === 0 ? firstW : maxW);
     while (i < words.length && lines.length < maxLines) {
       const next = line ? `${line} ${words[i]}` : words[i];
       if (textWidth(next, face, size) <= widthNow()) { line = next; i += 1; continue; }
       if (line) { lines.push(line); line = ''; continue; }
       if (lines.length === 0 && firstW < maxW && maxLines > 1 && textWidth(words[i], face, size) <= maxW) { lines.push(''); continue; }
-      // Tek sözcük satırdan uzun
+      // Tek sözcük satırdan uzun: ortadan bölünmez ("Ann / eanemin" okunmaz), "…" ile kısaltılır
       if (lines.length === maxLines - 1) break;
-      const chars = [...words[i]];
-      let n = chars.length - 1;
-      while (n > 1 && textWidth(chars.slice(0, n).join(''), face, size) > widthNow()) n -= 1;
-      lines.push(chars.slice(0, n).join(''));
-      words[i] = chars.slice(n).join('');
+      lines.push(Sheet.fit(words[i], face, size, widthNow()));
+      trimmed = true;
+      i += 1;
     }
     if (line && lines.length < maxLines) { lines.push(line); line = ''; }
-    const cut = i < words.length || !!line;
-    if (cut) {
+    const rest0 = i < words.length || !!line;
+    const cut = rest0 || trimmed;
+    if (rest0) {
       // Kalanı son satıra "…" ile sığdır
       const at = lines.length < maxLines ? lines.length : maxLines - 1;
       const rest = [lines[at], line, ...words.slice(i)].filter(Boolean).join(' ');
