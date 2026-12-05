@@ -1,38 +1,36 @@
-import { AlignCenter, AlignLeft, AlignRight, Palette, SlidersHorizontal, Type, Eye } from 'lucide-react';
+import { useDeferredValue } from 'react';
+import { AlignCenter, AlignLeft, AlignRight, Eye, Palette, SlidersHorizontal, Type, Leaf, LayoutList } from 'lucide-react';
 import { Field, Seg, Switch, SectionTitle } from './ui';
-import {
-  THEMES, ACCENTS, FONTS, TEXT_SIZES, BORDER_STYLES, PATTERNS, defaultStyle
-} from '../../lib/style';
+import { Thumb } from '../Thumb';
+import { THEMES, ACCENTS, FONTS, TEXT_SIZES, BORDER_STYLES, PATTERNS, defaultStyle } from '../../lib/style';
+import { resolveView } from '../../lib/views';
 
-const ThemeCard = ({ id, t, on, onPick }) => (
-  <button type="button" className={`theme-card${on ? ' on' : ''}`} onClick={() => onPick(id)} aria-pressed={on}>
-    <span className="th-prev" style={{ background: t.bg }}>
-      <i style={{ width: '58%', background: t.header === 'block' ? t.accent : t.text, height: 6 }} />
-      <i style={{ width: '90%', background: t.border }} />
-      <i style={{ width: '72%', background: t.accent, opacity: 0.85 }} />
-    </span>
-    <b>{t.label}</b>
-    <small>{t.desc}</small>
-  </button>
-);
-
-export const DesignTab = ({ data, setData }) => {
-  const st = { ...defaultStyle, ...data.style };
+export const DesignTab = ({ data, setData, today }) => {
+  const st = { ...defaultStyle, ...data.style, modules: { ...defaultStyle.modules, ...data.style.modules } };
+  const deferred = useDeferredValue(data);
   const set = (patch) => setData((d) => ({ ...d, style: { ...d.style, ...patch } }));
   const theme = THEMES[st.themeId] || THEMES.minimalist;
   const currentAccent = (st.accent || theme.accent).toUpperCase();
   const isPreset = ACCENTS.some((a) => a.value.toUpperCase() === currentAccent);
+  const view = resolveView(data.meta);
 
   return (
     <>
       <div className="sec">
         <SectionTitle icon={Palette}>Şablon</SectionTitle>
-        <div className="theme-grid">
+        <div className="theme-grid" role="radiogroup" aria-label="Şablon">
           {Object.entries(THEMES).map(([id, t]) => (
-            <ThemeCard key={id} id={id} t={t} on={st.themeId === id} onPick={(v) => set({ themeId: v, accent: null })} />
+            <button
+              key={id} type="button" role="radio" aria-checked={st.themeId === id}
+              className={`theme-card${st.themeId === id ? ' on' : ''}`} onClick={() => set({ themeId: id, accent: null })}
+            >
+              <Thumb data={deferred} today={today} patch={{ style: { themeId: id, accent: null, inkSaver: false } }} />
+              <b>{t.label}</b>
+              <small>{t.desc}</small>
+            </button>
           ))}
         </div>
-        <p className="hint">Şablon seçmek vurgu rengini şablonun varsayılanına döndürür; sonra istediğiniz rengi seçebilirsiniz.</p>
+        <p className="hint">Şablon seçmek vurgu rengini şablonun varsayılanına döndürür.</p>
       </div>
 
       <div className="sec">
@@ -42,8 +40,7 @@ export const DesignTab = ({ data, setData }) => {
             <button
               key={a.value} type="button" role="radio" aria-checked={currentAccent === a.value.toUpperCase()}
               className={`swatch${currentAccent === a.value.toUpperCase() ? ' on' : ''}`}
-              style={{ background: a.value }} title={a.label} aria-label={a.label}
-              onClick={() => set({ accent: a.value })}
+              style={{ background: a.value }} title={a.label} aria-label={a.label} onClick={() => set({ accent: a.value })}
             />
           ))}
           <span className={`swatch custom${!isPreset ? ' on' : ''}`} title="Özel renk">
@@ -70,10 +67,7 @@ export const DesignTab = ({ data, setData }) => {
         </div>
         <div className="field">
           <span>Yazı boyutu</span>
-          <Seg
-            label="Yazı boyutu" value={st.textSize} onChange={(v) => set({ textSize: v })}
-            options={Object.entries(TEXT_SIZES).map(([k, s]) => ({ value: k, label: s.label }))}
-          />
+          <Seg label="Yazı boyutu" value={st.textSize} onChange={(v) => set({ textSize: v })} options={Object.entries(TEXT_SIZES).map(([k, s]) => ({ value: k, label: s.label }))} />
         </div>
         <div className="field">
           <span>Başlık hizası</span>
@@ -89,7 +83,7 @@ export const DesignTab = ({ data, setData }) => {
       </div>
 
       <div className="sec">
-        <SectionTitle icon={SlidersHorizontal}>Çerçeve ve zemin</SectionTitle>
+        <SectionTitle icon={SlidersHorizontal}>Çizgi ve zemin</SectionTitle>
         <div className="row2">
           <Field label="Çizgi stili">
             <select value={st.borderStyle} onChange={(e) => set({ borderStyle: e.target.value })}>
@@ -97,29 +91,40 @@ export const DesignTab = ({ data, setData }) => {
               {Object.entries(BORDER_STYLES).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
             </select>
           </Field>
-          <Field label="Zemin deseni">
+          <Field label="Yazma alanı deseni">
             <select value={st.pattern} onChange={(e) => set({ pattern: e.target.value })}>
               {Object.entries(PATTERNS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
             </select>
           </Field>
         </div>
-        <Field label={`Elle yazma çizgileri: ${st.writeArea === 0 ? 'yok' : st.writeArea}`}>
-          <input
-            type="range" min={0} max={12} step={1} value={st.writeArea}
-            onChange={(e) => set({ writeArea: Number(e.target.value) })}
-            style={{ accentColor: 'var(--ui-accent)', padding: 0, border: 0, background: 'transparent' }}
-          />
+        <Field label={`Sayfa altına elle yazma çizgileri: ${st.writeArea === 0 ? 'yok' : st.writeArea}`}>
+          <input type="range" min={0} max={12} step={1} value={st.writeArea} onChange={(e) => set({ writeArea: Number(e.target.value) })} className="range" />
         </Field>
+        <Switch checked={st.inkSaver} onChange={(v) => set({ inkSaver: v })}>
+          <span className="inline-ic"><Leaf size={14} /> Mürekkep tasarrufu (renkleri açar)</span>
+        </Switch>
       </div>
 
       <div className="sec">
         <SectionTitle icon={Eye}>Sayfada göster</SectionTitle>
-        <Switch checked={st.showLegend} onChange={(v) => set({ showLegend: v })}>Kategori göstergesi</Switch>
-        <Switch checked={st.showNotes} onChange={(v) => set({ showNotes: v })}>Yapışkan notlar</Switch>
-        <Switch checked={st.showDone} onChange={(v) => set({ showDone: v })}>Tamamlananlar (üstü çizili)</Switch>
+        <Switch checked={st.showHolidays} onChange={(v) => set({ showHolidays: v })}>Resmî tatiller ve bayramlar</Switch>
         <Switch checked={st.highlightWeekend} onChange={(v) => set({ highlightWeekend: v })}>Hafta sonu vurgusu</Switch>
-        <Switch checked={st.showFooter} onChange={(v) => set({ showFooter: v })}>Alt bilgi</Switch>
+        <Switch checked={st.showNotes} onChange={(v) => set({ showNotes: v })}>Notlar</Switch>
+        <Switch checked={st.showDone} onChange={(v) => set({ showDone: v })}>Tamamlananlar (üstü çizili)</Switch>
+        <Switch checked={st.markPast} onChange={(v) => set({ markPast: v })}>Geçen zamanı tara (yıl tablosu)</Switch>
+        <Switch checked={st.showLegend} onChange={(v) => set({ showLegend: v })}>Kategori göstergesi</Switch>
+        <Switch checked={st.showFooter} onChange={(v) => set({ showFooter: v })}>Alt bilgi ve sayfa numarası</Switch>
       </div>
+
+      {view === 'day' && (
+        <div className="sec">
+          <SectionTitle icon={LayoutList}>Gün sayfası bölümleri</SectionTitle>
+          <Switch checked={st.modules.priorities} onChange={(v) => set({ modules: { ...st.modules, priorities: v } })}>Öncelikler</Switch>
+          <Switch checked={st.modules.todos} onChange={(v) => set({ modules: { ...st.modules, todos: v } })}>Yapılacaklar</Switch>
+          <Switch checked={st.modules.habits} onChange={(v) => set({ modules: { ...st.modules, habits: v } })}>Alışkanlıklar</Switch>
+          <Switch checked={st.modules.notes} onChange={(v) => set({ modules: { ...st.modules, notes: v } })}>Not alanı</Switch>
+        </div>
+      )}
     </>
   );
 };

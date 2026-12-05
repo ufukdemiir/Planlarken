@@ -1,102 +1,24 @@
-/* Self-host yazı tipleri — yalnızca Latin + Latin-ext alt kümeleri (Türkçe karakterler Latin-ext'te).
-   Kaynak: @fontsource-variable/* (SIL OFL). Üretilen dosya; elle düzenlemeyin. */
+/*
+ * Yazı tipleri uygulamayla birlikte sunulur: üçüncü taraf isteği yoktur.
+ * Dosyalar scripts/build_fonts.py ile üretilir (SIL OFL, bkz. print/fonts/OFL.txt).
+ */
 
-/* inter-latin-ext-wght-normal */
-@font-face {
-  font-family: 'Inter Variable';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 100 900;
-  src: url(../node_modules/@fontsource-variable/inter/files/inter-latin-ext-wght-normal.woff2) format('woff2-variations');
-  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
-}
+/* Çıktı sayfaları: her ağırlık ayrı bir aile; tarayıcı sahte kalınlık eklemez */
+@font-face { font-family: 'plk-inter-400'; font-display: block; src: url('./print/fonts/inter-400.woff2') format('woff2'); }
+@font-face { font-family: 'plk-inter-600'; font-display: block; src: url('./print/fonts/inter-600.woff2') format('woff2'); }
+@font-face { font-family: 'plk-inter-700'; font-display: block; src: url('./print/fonts/inter-700.woff2') format('woff2'); }
+@font-face { font-family: 'plk-serif-400'; font-display: block; src: url('./print/fonts/serif-400.woff2') format('woff2'); }
+@font-face { font-family: 'plk-serif-700'; font-display: block; src: url('./print/fonts/serif-700.woff2') format('woff2'); }
+@font-face { font-family: 'plk-hand-400'; font-display: block; src: url('./print/fonts/hand-400.woff2') format('woff2'); }
+@font-face { font-family: 'plk-hand-700'; font-display: block; src: url('./print/fonts/hand-700.woff2') format('woff2'); }
+@font-face { font-family: 'plk-mono-400'; font-display: block; src: url('./print/fonts/mono-400.woff2') format('woff2'); }
+@font-face { font-family: 'plk-mono-700'; font-display: block; src: url('./print/fonts/mono-700.woff2') format('woff2'); }
+@font-face { font-family: 'plk-cond-400'; font-display: block; src: url('./print/fonts/cond-400.woff2') format('woff2'); }
+@font-face { font-family: 'plk-cond-700'; font-display: block; src: url('./print/fonts/cond-700.woff2') format('woff2'); }
 
-/* inter-latin-wght-normal */
-@font-face {
-  font-family: 'Inter Variable';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 100 900;
-  src: url(../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2) format('woff2-variations');
-  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
-}
-
-/* playfair-display-latin-ext-wght-normal */
-@font-face {
-  font-family: 'Playfair Display Variable';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 400 900;
-  src: url(../node_modules/@fontsource-variable/playfair-display/files/playfair-display-latin-ext-wght-normal.woff2) format('woff2-variations');
-  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
-}
-
-/* playfair-display-latin-wght-normal */
-@font-face {
-  font-family: 'Playfair Display Variable';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 400 900;
-  src: url(../node_modules/@fontsource-variable/playfair-display/files/playfair-display-latin-wght-normal.woff2) format('woff2-variations');
-  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
-}
-
-/* playfair-display-latin-ext-wght-italic */
-@font-face {
-  font-family: 'Playfair Display Variable';
-  font-style: italic;
-  font-display: swap;
-  font-weight: 400 900;
-  src: url(../node_modules/@fontsource-variable/playfair-display/files/playfair-display-latin-ext-wght-italic.woff2) format('woff2-variations');
-  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
-}
-
-/* playfair-display-latin-wght-italic */
-@font-face {
-  font-family: 'Playfair Display Variable';
-  font-style: italic;
-  font-display: swap;
-  font-weight: 400 900;
-  src: url(../node_modules/@fontsource-variable/playfair-display/files/playfair-display-latin-wght-italic.woff2) format('woff2-variations');
-  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
-}
-
-/* caveat-latin-ext-wght-normal */
-@font-face {
-  font-family: 'Caveat Variable';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 400 700;
-  src: url(../node_modules/@fontsource-variable/caveat/files/caveat-latin-ext-wght-normal.woff2) format('woff2-variations');
-  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
-}
-
-/* caveat-latin-wght-normal */
-@font-face {
-  font-family: 'Caveat Variable';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 400 700;
-  src: url(../node_modules/@fontsource-variable/caveat/files/caveat-latin-wght-normal.woff2) format('woff2-variations');
-  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
-}
-
-/* jetbrains-mono-latin-ext-wght-normal */
-@font-face {
-  font-family: 'JetBrains Mono Variable';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 100 800;
-  src: url(../node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-ext-wght-normal.woff2) format('woff2-variations');
-  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
-}
-
-/* jetbrains-mono-latin-wght-normal */
-@font-face {
-  font-family: 'JetBrains Mono Variable';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 100 800;
-  src: url(../node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2) format('woff2-variations');
-  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
-}
+/* Uygulama arayüzü (aynı dosyalar) */
+@font-face { font-family: 'PlkUI'; font-weight: 100 500; font-display: swap; src: url('./print/fonts/inter-400.woff2') format('woff2'); }
+@font-face { font-family: 'PlkUI'; font-weight: 600; font-display: swap; src: url('./print/fonts/inter-600.woff2') format('woff2'); }
+@font-face { font-family: 'PlkUI'; font-weight: 700 900; font-display: swap; src: url('./print/fonts/inter-700.woff2') format('woff2'); }
+@font-face { font-family: 'PlkSerif'; font-weight: 100 500; font-display: swap; src: url('./print/fonts/serif-400.woff2') format('woff2'); }
+@font-face { font-family: 'PlkSerif'; font-weight: 600 900; font-display: swap; src: url('./print/fonts/serif-700.woff2') format('woff2'); }

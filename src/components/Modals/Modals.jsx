@@ -21,26 +21,28 @@ const Step = ({ n, icon: Icon, title, children }) => (
 export const UsageModal = ({ open, onClose }) => (
   <Modal open={open} onClose={onClose} title="Nasıl Kullanılır?" icon={CircleHelp} wide>
     <Step n={1} icon={CalendarRange} title="Zaman aralığını seçin">
-      <b>Plan</b> sekmesinde hazır seçeneklerden (1 saat, bu hafta, 3 ay, 1 yıl, 10 yıl, 50 yıl…) birini seçin ya da başlangıç ve bitiş tarihini kendiniz girin.
-      Görünüm aralığa göre kendiliğinden değişir: saatlik program, günlük akış, aylık takvim ya da zaman çizelgesi.
+      <b>Plan</b> sekmesinde hazır aralıklardan (bu hafta, bu ay, 3 ay, bu yıl, 5 yıl…) birini seçin ya da tarihleri kendiniz girin.
+      Sayfa düzeni aralığa göre önerilir; küçük önizlemelere bakarak değiştirebilir, uzun aralığı haftalara ya da aylara bölebilirsiniz.
+      Önizlemenin üstündeki oklar bir sonraki haftaya, aya ya da yıla geçer.
     </Step>
-    <Step n={2} icon={ListChecks} title="Görevlerinizi ve notlarınızı ekleyin">
-      <b>İçerik</b> sekmesinde kategori oluşturun, tarih aralığı (isterseniz saat) vererek görev ekleyin. Belirli bir güne ya da saate
-      yapışkan not da bırakabilirsiniz. Önemli tarihleri “kilometre taşı” olarak işaretleyin.
+    <Step n={2} icon={ListChecks} title="Görevlerinizi tek satırla ekleyin">
+      <b>İçerik</b> sekmesindeki “Hızlı ekle” satırına yazın: <i>yarın 14:00 diş randevusu #sağlık</i>, <i>her salı ve perşembe 07:30 koşu</i>,
+      <i>3-9 ağustos tatil</i>, <i>not: annemi ara</i>. Anladığı tarih, saat, tekrar ve kategori yazarken altta görünür. Ayrıntı için “Ayrıntılı görev ekle” var.
     </Step>
-    <Step n={3} icon={Palette} title="Tasarımı kendinize göre ayarlayın">
-      <b>Tasarım</b> sekmesinde şablonu, vurgu rengini, yazı tiplerini, çizgi stilini ve zemin desenini seçin; sayfanın altına elle yazmak için çizgiler ekleyin.
+    <Step n={3} icon={Palette} title="Tasarımı ayarlayın">
+      <b>Tasarım</b> sekmesinde yedi şablondan birini seçin; renk, yazı tipi, çizgi stili ve zemin deseni değiştirilebilir.
+      Koyu şablonlarda “Mürekkep tasarrufu” renkleri açar.
     </Step>
-    <Step n={4} icon={Download} title="Çıktınızı alın">
-      <b>Çıktı</b> sekmesinden PDF, PNG ya da JPEG olarak indirin veya doğrudan yazdırın. Duvara asın, masanıza koyun, telefonunuza duvar kâğıdı yapın.
-      Takvim uygulamanız için ICS, tablo için CSV, yedek için JSON da var.
+    <Step n={4} icon={Download} title="Baskıya hazırlayın">
+      <b>Baskı</b> sekmesinde kâğıt boyutunu, yönü, kenar boşluğunu ve (isterseniz) delgeç payını seçin. Önizlemenin üstündeki
+      <b> PDF indir</b> ya da <b>Yazdır</b> düğmesi çıktıyı alır. “Baskıya hazır” satırı bir sorun görürse nedenini ve çözümünü yazar.
     </Step>
 
     <div className="step" style={{ flexDirection: 'column', gap: 8, background: 'var(--ui-accent-soft)' }}>
       <b style={{ display: 'flex', alignItems: 'center', gap: 6 }}><Printer size={15} style={{ color: 'var(--ui-accent)' }} />İpuçları</b>
       <p>
-        <kbd>Ctrl</kbd> / <kbd>⌘</kbd> + <kbd>P</kbd> ile sayfayı doğrudan yazdırabilirsiniz; yazdırma ekranında “Arka plan grafikleri”ni açın.
-        Pencereleri <kbd>Esc</kbd> ile kapatın. Çok uzun planlar PDF’te birden çok sayfaya bölünür.
+        Yazıcıda ölçeği <b>%100 / Gerçek boyut</b>, kenar boşluklarını <b>Yok</b> seçin; en güvenilir yol PDF’i indirip oradan yazdırmaktır.
+        Yanlış bir şey yaptıysanız <kbd>Ctrl</kbd> / <kbd>⌘</kbd> + <kbd>Z</kbd> ile geri alın. Pencereleri <kbd>Esc</kbd> ile kapatın.
       </p>
     </div>
   </Modal>
