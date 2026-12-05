@@ -1,16 +1,32 @@
-import { addDays, parseKey, toKey, daysInMonth, todayKey } from './dates';
-import { defaultStyle } from './style';
+import { addDays, todayKey, monthStart, monthEnd, startOfWeek } from './dates.js';
+import { defaultStyle } from './style.js';
 
-export const SCHEMA_VERSION = 3;
+export const SCHEMA_VERSION = 4;
 
 export const newId = (prefix) => `${prefix}_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
+export const defaultMeta = {
+  title: '',
+  subtitle: '',
+  startTime: '08:00',
+  endTime: '20:00',
+  paper: 'A4',
+  orientation: 'landscape',
+  view: 'auto',
+  split: 'none',
+  margin: 'normal',
+  binding: 'none',
+  duplex: false,
+  twoUp: false,
+  overview: false,
+  appendix: false
+};
+
 /** Örnek veri: bugüne göre hesaplanır, böylece ilk açılışta her zaman "güncel" görünür */
-export const buildDefaultData = () => {
-  const today = todayKey();
-  const { y, m } = parseKey(today);
-  const start = toKey(y, m, 1);
-  const end = toKey(y, m, daysInMonth(y, m));
+export const buildDefaultData = (today = todayKey()) => {
+  const start = monthStart(today);
+  const end = monthEnd(today);
+  const firstMonday = startOfWeek(addDays(start, 6));
   const at = (n) => addDays(start, n);
 
   const categories = [
@@ -20,42 +36,47 @@ export const buildDefaultData = () => {
     { id: 'cat_finans', name: 'Finans', color: '#EC4899' }
   ];
 
-  const base = { completed: false, notes: '', startTime: '', endTime: '' };
+  const base = { completed: false, notes: '', startTime: '', endTime: '', repeat: null, milestone: false };
+  const item = (id, title, categoryId, startDate, extra = {}) =>
+    ({ ...base, id, title, categoryId, startDate, endDate: startDate, ...extra });
+
   const items = [
-    { ...base, id: 'it_1', title: 'Proje teslimi', startDate: at(19), endDate: at(19), categoryId: 'cat_is', milestone: true, notes: 'Son kontrol listesi hazır olsun' },
-    { ...base, id: 'it_2', title: 'Online sertifika programı', startDate: at(3), endDate: at(24), categoryId: 'cat_is', milestone: false },
-    { ...base, id: 'it_3', title: 'Koşu antrenmanı', startDate: start, endDate: end, categoryId: 'cat_saglik', milestone: false },
-    { ...base, id: 'it_4', title: 'Bütçe gözden geçirme', startDate: at(25), endDate: at(25), categoryId: 'cat_finans', milestone: true },
-    { ...base, id: 'it_5', title: 'Aile buluşması', startDate: at(14), endDate: at(14), categoryId: 'cat_kisisel', milestone: false, startTime: '13:00', endTime: '16:00' }
+    item('it_1', 'Proje teslimi', 'cat_is', at(19), { milestone: true, notes: 'Son kontrol listesi hazır olsun' }),
+    item('it_2', 'Online sertifika programı', 'cat_is', at(7), { endDate: at(17) }),
+    item('it_3', 'Koşu antrenmanı', 'cat_saglik', addDays(firstMonday, 1), {
+      startTime: '07:30', endTime: '08:15', repeat: { freq: 'weekly', days: [1, 3] }
+    }),
+    item('it_4', 'Bütçe gözden geçirme', 'cat_finans', at(25), { milestone: true }),
+    item('it_5', 'Aile buluşması', 'cat_kisisel', at(13), { startTime: '13:00', endTime: '16:00' }),
+    item('it_6', 'Haftalık değerlendirme', 'cat_is', addDays(firstMonday, 4), {
+      startTime: '17:00', endTime: '17:45', repeat: { freq: 'weekly', days: [4] }
+    })
   ];
 
   const notes = [
-    { id: 'nt_1', date: at(4), time: '14:30', text: 'Diş randevusu', color: '#FDE68A' },
+    { id: 'nt_1', date: at(3), time: '14:30', text: 'Diş randevusu', color: '#FDE68A' },
     { id: 'nt_2', date: at(11), time: '', text: 'Annemi ara', color: '#FBCFE8' }
+  ];
+
+  const habits = [
+    { id: 'hb_1', name: 'Su iç (2 L)' },
+    { id: 'hb_2', name: '20 sayfa kitap' },
+    { id: 'hb_3', name: '30 dk yürüyüş' }
   ];
 
   return {
     version: SCHEMA_VERSION,
-    meta: {
-      title: 'Planım',
-      subtitle: 'Küçük adımlar, büyük sonuçlar.',
-      startDate: start,
-      endDate: end,
-      startTime: '08:00',
-      endTime: '20:00',
-      paper: 'A4',
-      orientation: 'landscape',
-      view: 'auto'
-    },
+    meta: { ...defaultMeta, startDate: start, endDate: end },
     categories,
     items,
     notes,
-    style: { ...defaultStyle }
+    habits,
+    style: { ...defaultStyle, modules: { ...defaultStyle.modules } }
   };
 };
 
-/** Boş bir plan (sıfırla / yeni plan) */
-export const buildBlankData = () => {
-  const d = buildDefaultData();
-  return { ...d, meta: { ...d.meta, title: '', subtitle: '' }, items: [], notes: [] };
+/** Boş bir plan: aralık ve tasarım korunmadan, içerik olmadan */
+export const buildBlankData = (today = todayKey()) => {
+  const d = buildDefaultData(today);
+  return { ...d, items: [], notes: [], habits: [] };
 };

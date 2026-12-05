@@ -11,6 +11,8 @@ export const MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', '
 export const MONTHS_SHORT = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
 export const WEEKDAYS = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
 export const WEEKDAYS_SHORT = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
+/** Dar sütunlar için; tek harf Türkçede ayırt edici değildir (P: Pazartesi, Perşembe, Pazar) */
+export const WEEKDAYS_MINI = ['Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct', 'Pz'];
 
 export const MIN_YEAR = 1900;
 export const MAX_YEAR = 2200;
@@ -132,39 +134,55 @@ export const minToTime = (min) => {
   return `${pad(Math.floor(c / 60) % 24)}:${pad(c % 60)}`;
 };
 
-/* ─── Ölçek / görünüm seçimi ─── */
+/* ─── Dönem yardımcıları ─── */
 
-export const VIEW_LABELS = {
-  hour: 'Saatlik Program',
-  days: 'Günlük Akış',
-  month: 'Aylık Takvim',
-  timeline: 'Zaman Çizelgesi'
+export const monthStart = (key) => { const { y, m } = parseKey(key); return toKey(y, m, 1); };
+export const monthEnd = (key) => { const { y, m } = parseKey(key); return toKey(y, m, daysInMonth(y, m)); };
+
+/** ISO 8601 hafta numarası (haftalar Pazartesi başlar) */
+export const isoWeek = (s) => {
+  const thursday = addDays(s, 3 - weekdayIndex(s));
+  const { y } = parseKey(thursday);
+  return Math.floor(diffDays(toKey(y, 0, 1), thursday) / 7) + 1;
 };
 
-/** Aralığa göre otomatik görünüm */
-export const getAutoView = (startDate, endDate) => {
-  const n = spanDays(startDate, endDate);
-  if (n <= 1) return 'hour';
-  if (n <= 10) return 'days';
-  if (n <= 125) return 'month';
-  return 'timeline';
+const isFullMonths = (a, b) => a === monthStart(a) && b === monthEnd(b);
+const isFullYears = (a, b) => a.endsWith('-01-01') && b.endsWith('-12-31');
+
+/** Sayfa başlığında kullanılan kısa dönem adı: "Aralık 2026", "2027", "7 – 13 Aralık 2026" */
+export const periodLabel = (a, b) => {
+  const A = parseKey(a);
+  const B = parseKey(b);
+  if (a === b) return fmtLong(a);
+  if (isFullYears(a, b)) return A.y === B.y ? String(A.y) : `${A.y} – ${B.y}`;
+  if (isFullMonths(a, b)) {
+    if (A.y === B.y && A.m === B.m) return `${MONTHS[A.m]} ${A.y}`;
+    if (A.y === B.y) return `${MONTHS[A.m]} – ${MONTHS[B.m]} ${B.y}`;
+    return `${MONTHS[A.m]} ${A.y} – ${MONTHS[B.m]} ${B.y}`;
+  }
+  return fmtRange(a, b);
 };
 
-/** Aralığa uygun (okunabilir çıktı veren) görünümler */
-export const getAllowedViews = (startDate, endDate) => {
-  const n = spanDays(startDate, endDate);
-  const out = [];
-  if (n <= 1) out.push('hour');
-  if (n <= 31) out.push('days');
-  if (n <= 731) out.push('month');
-  out.push('timeline');
-  return out;
-};
-
-export const resolveView = (meta) => {
-  const allowed = getAllowedViews(meta.startDate, meta.endDate);
-  if (meta.view && meta.view !== 'auto' && allowed.includes(meta.view)) return meta.view;
-  return getAutoView(meta.startDate, meta.endDate);
+/**
+ * Aralığı bir "dönem" ileri ya da geri kaydırır: tam aylar ay ay, tam yıllar yıl yıl,
+ * diğer her şey kendi gün sayısı kadar (hafta → sonraki hafta) ilerler.
+ */
+export const shiftRange = (a, b, dir) => {
+  const A = parseKey(a);
+  const B = parseKey(b);
+  let next;
+  if (isFullYears(a, b)) {
+    const n = (B.y - A.y + 1) * dir;
+    next = { startDate: toKey(A.y + n, 0, 1), endDate: toKey(B.y + n, 11, 31) };
+  } else if (isFullMonths(a, b)) {
+    const n = ((B.y - A.y) * 12 + B.m - A.m + 1) * dir;
+    const s = addMonths(a, n);
+    next = { startDate: s, endDate: monthEnd(addMonths(monthStart(b), n)) };
+  } else {
+    const n = spanDays(a, b) * dir;
+    next = { startDate: addDays(a, n), endDate: addDays(b, n) };
+  }
+  return isValidKey(next.startDate) && isValidKey(next.endDate) ? next : { startDate: a, endDate: b };
 };
 
 /** "10 gün", "90 gün · ≈ 3 ay", "18.263 gün · ≈ 50 yıl" */
@@ -176,3 +194,6 @@ export const spanText = (a, b) => {
   const yy = y < 10 ? String(Math.round(y * 10) / 10).replace('.', ',') : String(Math.round(y));
   return `${n.toLocaleString('tr-TR')} gün · ≈ ${yy} yıl`;
 };
+
+/** Tarih yazılmayan girdilerde varsayılan gün: plan aralığındaki bugün, yoksa aralığın ilk günü */
+export const defaultDay = (meta, today) => (today >= meta.startDate && today <= meta.endDate ? today : meta.startDate);
