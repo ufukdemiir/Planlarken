@@ -4,7 +4,7 @@
 import { Sheet } from '../sheet.js';
 import { textWidth } from '../fonts.js';
 import { eachDay, parseKey, weekdayIndex, minToTime, timeToMin, WEEKDAYS, WEEKDAYS_SHORT } from '../../lib/dates.js';
-import { chip, noteTag, moreLabel, frame, rule, isWeekend, dayColor, byDayOrder, packLanes } from '../parts.js';
+import { chip, noteTag, moreLabel, frame, rule, isWeekend, dayColor, byDayOrder, columnLayout } from '../parts.js';
 import { clockWindow, slotMinutes } from './day.js';
 
 export const hours = (sheet, ctx, box, page) => {
@@ -121,17 +121,18 @@ export const hours = (sheet, ctx, box, page) => {
       const a = Math.max(start, Math.min(ev.s, end - minDur));
       return { a, b: Math.max(ev.e, a + minDur) };
     });
-    const { lanes, count: laneCount } = packLanes(boxes);
-    const shown = Math.min(cw > u * 24 ? 3 : 2, Math.max(1, laneCount));
-    const laneW = (cw - 1) / shown;
+    const place = columnLayout(boxes, cw > u * 24 ? 3 : 2);
     events.forEach((ev, k) => {
-      if (lanes[k] >= shown) { sheet.drop(ev.entry?.key || ev.note.id, ev.entry?.title || ev.note.text); return; }
-      const x = box.x + labelW + i * cw + 0.5 + lanes[k] * laneW;
+      const { lane, shown, span } = place[k];
+      if (lane >= shown) { sheet.drop(ev.entry?.key || ev.note.id, ev.entry?.title || ev.note.text); return; }
+      const laneW = (cw - 1) / shown;
+      const x = box.x + labelW + i * cw + 0.5 + lane * laneW;
+      const w = laneW * span - 0.4;
       const y = gridTop + (boxes[k].a - start) * perMin + 0.2;
       const h = Math.max(u * 1.5, (boxes[k].b - boxes[k].a) * perMin - 0.4);
       const lines = Math.max(1, Math.min(4, Math.floor((h - u * 0.35) / (u * 1.15))));
-      if (ev.note) noteTag(sheet, ctx, x, y, laneW - 0.4, h, ev.note, { size: u * 0.9, lines });
-      else chip(sheet, ctx, x, y, laneW - 0.4, h, ev.entry, { size: u * 0.92, lines });
+      if (ev.note) noteTag(sheet, ctx, x, y, w, h, ev.note, { size: u * 0.9, lines });
+      else chip(sheet, ctx, x, y, w, h, ev.entry, { size: u * 0.92, lines });
     });
   });
 };

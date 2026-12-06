@@ -5,7 +5,7 @@
 import { Sheet } from '../sheet.js';
 import { timeToMin, minToTime } from '../../lib/dates.js';
 import {
-  chip, noteTag, checkbox, heading, moreLabel, writingArea, rule, byDayOrder, packLanes, lineStep
+  chip, noteTag, checkbox, heading, moreLabel, writingArea, rule, byDayOrder, columnLayout, lineStep
 } from '../parts.js';
 
 /** Satırlar en az bu yükseklikte olsun ki içine yazılabilsin (mm) */
@@ -74,19 +74,21 @@ const schedule = (sheet, ctx, box, day, timed, notes) => {
     const a = Math.min(ev.s, end - minDur);
     return { a: Math.max(start, a), b: Math.max(ev.e, a + minDur) };
   });
-  const { lanes, count: laneCount } = packLanes(boxes);
-  const shown = Math.min(4, laneCount);
+  const place = columnLayout(boxes, 4);
   const trackX = left + 0.8;
-  const laneW = (box.x + box.w - trackX) / Math.max(1, shown);
+  const trackW = box.x + box.w - trackX;
   events.forEach((ev, i) => {
-    if (lanes[i] >= shown) { sheet.drop(ev.it?.key || ev.n.id, ev.it?.title || ev.n.text); return; }
+    const { lane, shown, span } = place[i];
+    if (lane >= shown) { sheet.drop(ev.it?.key || ev.n.id, ev.it?.title || ev.n.text); return; }
+    const laneW = trackW / shown;
     const y = top + (boxes[i].a - start) * perMin + 0.25;
     const height = Math.max(u * 1.6, (boxes[i].b - boxes[i].a) * perMin - 0.5);
-    const x = trackX + lanes[i] * laneW;
+    const x = trackX + lane * laneW;
+    const w = laneW * span - 0.8;
     const lines = Math.max(1, Math.floor((height - u * 0.4) / (u * 1.22)));
-    if (ev.n) noteTag(sheet, ctx, x, y, laneW - 0.8, height, ev.n, { size: u, lines });
+    if (ev.n) noteTag(sheet, ctx, x, y, w, height, ev.n, { size: u, lines });
     else {
-      chip(sheet, ctx, x, y, laneW - 0.8, height, ev.it, {
+      chip(sheet, ctx, x, y, w, height, ev.it, {
         size: u * 1.05, lines: Math.min(3, lines), withEnd: true, note: true
       });
     }

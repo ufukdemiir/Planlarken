@@ -255,6 +255,36 @@ export const packLanes = (boxes) => {
   return { lanes, count: ends.length };
 };
 
+/**
+ * Gün içi çakışan görevlerin yan yana yerleşimi. Çakışanlar bir "küme" oluşturur; genişlik yalnızca
+ * kümenin en yoğun anına göre bölünür, günün başka saatlerindeki görevler dar kalmaz.
+ * Yanında boş şerit olan görev yana doğru genişler. boxes: [{a, b}] → [{lane, shown, span}]
+ * (lane >= shown ise görev sığmamıştır).
+ */
+export const columnLayout = (boxes, maxShown) => {
+  const { lanes } = packLanes(boxes);
+  const byStart = boxes.map((_, k) => k).sort((p, q) => boxes[p].a - boxes[q].a);
+  const clusterOf = new Array(boxes.length).fill(0);
+  const depth = [];
+  let cluster = -1;
+  let reach = -Infinity;
+  byStart.forEach((k) => {
+    if (boxes[k].a >= reach - 1e-6) { cluster += 1; reach = boxes[k].b; depth.push(0); } else reach = Math.max(reach, boxes[k].b);
+    clusterOf[k] = cluster;
+    depth[cluster] = Math.max(depth[cluster], lanes[k] + 1);
+  });
+  const meets = (p, q) => boxes[p].a < boxes[q].b - 1e-6 && boxes[q].a < boxes[p].b - 1e-6;
+  return boxes.map((_, k) => {
+    const shown = Math.min(maxShown, depth[clusterOf[k]]);
+    let span = 1;
+    while (
+      lanes[k] + span < shown
+      && !boxes.some((__, o) => o !== k && clusterOf[o] === clusterOf[k] && lanes[o] === lanes[k] + span && meets(k, o))
+    ) span += 1;
+    return { lane: lanes[k], shown, span };
+  });
+};
+
 /* ─── Dönem özeti ─── */
 
 /** Aralıktaki içerik: tek seferlik görevler, tekrarlayan seriler (bir kez) ve notlar */

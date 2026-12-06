@@ -56,3 +56,17 @@ test('takvimde ızgara çizgileri şeritlerin ve yazıların altında kalır', (
   assert.ok(crossing.length >= 1, 'etiketin altından en az bir hücre çizgisi geçmeli');
   for (const { i } of crossing) assert.ok(i < label, 'hücre çizgisi etiketten sonra çizilmiş: yazıyı keser');
 });
+
+test('saatli görünümde çakışma yalnızca kendi kümesini daraltır', () => {
+  const data = structuredClone(buildDefaultData('2026-12-01'));
+  const mk = (id, title, startTime, endTime) => ({
+    id, title, categoryId: data.categories[0].id, startDate: '2026-12-08', endDate: '2026-12-08',
+    startTime, endTime, milestone: false, completed: false, notes: '', repeat: null
+  });
+  data.items = [mk('a', 'Birinci', '10:00', '11:00'), mk('b', 'İkinci', '10:00', '11:00'), mk('c', 'Üçüncü', '10:30', '11:30'), mk('d', 'Öğle sonrası toplantısı', '15:00', '16:00')];
+  data.notes = [];
+  data.meta = { ...data.meta, startDate: '2026-12-07', endDate: '2026-12-09', view: 'hours', split: 'none', paper: 'A5', orientation: 'portrait', overview: false, appendix: false };
+  const { pages } = buildDocument(data, { today: '2026-11-29' });
+  const texts = pages[0].sheet.ops.filter((o) => o.t === 'text').map((o) => o.s);
+  assert.ok(texts.includes('Öğle sonrası toplantısı'), 'yalnız başına duran görev tam genişlikte, başlığı kısaltılmadan çizilmeli');
+});
