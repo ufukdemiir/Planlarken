@@ -15,6 +15,30 @@ export const VIEWS = {
   habits: { label: 'Alışkanlık takibi', hint: 'Gün gün işaretlenecek kutular' }
 };
 
+/**
+ * "Sayfada göster" seçeneklerinin hangi görünümlerde sayfayı değiştirdiği.
+ * Arayüz bunu etkisiz seçenekleri soluklaştırmak için kullanır; tests/toggles.test.js gerçek
+ * çıktıyla karşılaştırarak bu tablonun doğruluğunu denetler.
+ */
+const ALL_VIEWS = Object.keys(VIEWS);
+export const SHOW_OPTION_VIEWS = {
+  showHolidays: ['day', 'days', 'hours', 'calendar', 'months', 'linear'],
+  highlightWeekend: ['days', 'hours', 'calendar', 'months', 'linear', 'habits'],
+  showNotes: ALL_VIEWS,
+  showDone: ALL_VIEWS.filter((v) => v !== 'habits'),
+  markPast: ['years'],
+  showLegend: ALL_VIEWS.filter((v) => v !== 'timeline' && v !== 'habits'),
+  showFooter: ALL_VIEWS
+};
+export const SHOW_OPTION_NOTES = {
+  showHolidays: 'Yıl tablosu, zaman çizelgesi ve alışkanlık görünümünde etkisiz',
+  highlightWeekend: 'Gün sayfası, yıl tablosu ve zaman çizelgesinde etkisiz',
+  markPast: 'Yalnızca yıl tablosunda çalışır',
+  showDone: 'Alışkanlık görünümünde görev yok',
+  showLegend: 'Bu görünümde kategori göstergesi yok'
+};
+export const showOptionApplies = (key, view) => (SHOW_OPTION_VIEWS[key] || ALL_VIEWS).includes(view);
+
 const yearsBetween = (a, b) => parseKey(b).y - parseKey(a).y + 1;
 
 const rangeViews = (a, b) => {

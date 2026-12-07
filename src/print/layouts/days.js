@@ -136,7 +136,7 @@ const notesCell = (sheet, ctx, x, y, w, h, days) => {
   }
   habits.slice(Math.max(0, count)).forEach((habit) => sheet.drop(habit.id, habit.name));
 
-  if (bottom - cy > u * 3) {
+  if (ctx.rs.s.showNotes && bottom - cy > u * 3) {
     cy += heading(sheet, ctx, ix, cy, iw, 'Notlar');
     writingArea(sheet, ctx, ix, cy - u * 0.4, iw, bottom - cy + u * 0.4);
   }

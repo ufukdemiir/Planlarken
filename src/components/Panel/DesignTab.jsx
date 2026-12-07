@@ -3,7 +3,8 @@ import { AlignCenter, AlignLeft, AlignRight, Eye, Palette, SlidersHorizontal, Ty
 import { Field, Seg, Switch, SectionTitle } from './ui';
 import { Thumb } from '../Thumb';
 import { THEMES, ACCENTS, FONTS, TEXT_SIZES, BORDER_STYLES, PATTERNS, defaultStyle } from '../../lib/style';
-import { resolveView } from '../../lib/views';
+import { resolveView, showOptionApplies, SHOW_OPTION_NOTES } from '../../lib/views';
+import { holidaysBetween } from '../../lib/holidays';
 
 export const DesignTab = ({ data, setData, today }) => {
   const st = { ...defaultStyle, ...data.style, modules: { ...defaultStyle.modules, ...data.style.modules } };
@@ -13,6 +14,13 @@ export const DesignTab = ({ data, setData, today }) => {
   const currentAccent = (st.accent || theme.accent).toUpperCase();
   const isPreset = ACCENTS.some((a) => a.value.toUpperCase() === currentAccent);
   const view = resolveView(data.meta);
+  // Anahtar çalışıyor ama aralıkta gösterilecek bir şey yoksa bunu söyle: "çalışmıyor" gibi görünmesin
+  const { startDate: from, endDate: to } = data.meta;
+  const info = {
+    showHolidays: holidaysBetween(from, to).size === 0 ? 'Seçili aralıkta resmî tatil yok' : '',
+    showNotes: data.notes.some((n) => n.date >= from && n.date <= to) ? '' : 'Seçili aralıkta tarihli not yok',
+    showDone: data.items.some((i) => i.completed && i.endDate >= from && i.startDate <= to) ? '' : 'Seçili aralıkta tamamlanmış görev yok'
+  };
 
   return (
     <>
@@ -97,8 +105,11 @@ export const DesignTab = ({ data, setData, today }) => {
             </select>
           </Field>
         </div>
-        <Field label={`Sayfa altına elle yazma çizgileri: ${st.writeArea === 0 ? 'yok' : st.writeArea}`}>
-          <input type="range" min={0} max={12} step={1} value={st.writeArea} onChange={(e) => set({ writeArea: Number(e.target.value) })} className="range" />
+        <Field label={`Sayfa altına elle yazma çizgileri: ${!st.showNotes ? 'Notlar kapalı' : st.writeArea === 0 ? 'yok' : st.writeArea}`}>
+          <input
+            type="range" min={0} max={12} step={1} value={st.writeArea} disabled={!st.showNotes}
+            onChange={(e) => set({ writeArea: Number(e.target.value) })} className="range"
+          />
         </Field>
         <Switch checked={st.inkSaver} onChange={(v) => set({ inkSaver: v })}>
           <span className="inline-ic"><Leaf size={14} /> Mürekkep tasarrufu (renkleri açar)</span>
@@ -107,13 +118,23 @@ export const DesignTab = ({ data, setData, today }) => {
 
       <div className="sec">
         <SectionTitle icon={Eye}>Sayfada göster</SectionTitle>
-        <Switch checked={st.showHolidays} onChange={(v) => set({ showHolidays: v })}>Resmî tatiller ve bayramlar</Switch>
-        <Switch checked={st.highlightWeekend} onChange={(v) => set({ highlightWeekend: v })}>Hafta sonu vurgusu</Switch>
-        <Switch checked={st.showNotes} onChange={(v) => set({ showNotes: v })}>Notlar</Switch>
-        <Switch checked={st.showDone} onChange={(v) => set({ showDone: v })}>Tamamlananlar (üstü çizili)</Switch>
-        <Switch checked={st.markPast} onChange={(v) => set({ markPast: v })}>Geçen zamanı tara (yıl tablosu)</Switch>
-        <Switch checked={st.showLegend} onChange={(v) => set({ showLegend: v })}>Kategori göstergesi</Switch>
-        <Switch checked={st.showFooter} onChange={(v) => set({ showFooter: v })}>Alt bilgi ve sayfa numarası</Switch>
+        {[
+          ['showHolidays', 'Resmî tatiller ve bayramlar'],
+          ['highlightWeekend', 'Hafta sonu vurgusu'],
+          ['showNotes', 'Notlar'],
+          ['showDone', 'Tamamlananlar (üstü çizili)'],
+          ['markPast', 'Geçen zamanı tara (yıl tablosu)'],
+          ['showLegend', 'Kategori göstergesi'],
+          ['showFooter', 'Alt bilgi ve sayfa numarası']
+        ].map(([key, label]) => (
+          <Switch
+            key={key} checked={st[key]} onChange={(v) => set({ [key]: v })}
+            disabled={!showOptionApplies(key, view)} note={SHOW_OPTION_NOTES[key]} info={info[key]}
+          >
+            {label}
+          </Switch>
+        ))}
+        <p className="hint">Notlar kapalıyken tarihli notlar ve “Notlar” başlıklı yazma alanları sayfadan kalkar.</p>
       </div>
 
       {view === 'day' && (
@@ -122,7 +143,12 @@ export const DesignTab = ({ data, setData, today }) => {
           <Switch checked={st.modules.priorities} onChange={(v) => set({ modules: { ...st.modules, priorities: v } })}>Öncelikler</Switch>
           <Switch checked={st.modules.todos} onChange={(v) => set({ modules: { ...st.modules, todos: v } })}>Yapılacaklar</Switch>
           <Switch checked={st.modules.habits} onChange={(v) => set({ modules: { ...st.modules, habits: v } })}>Alışkanlıklar</Switch>
-          <Switch checked={st.modules.notes} onChange={(v) => set({ modules: { ...st.modules, notes: v } })}>Not alanı</Switch>
+          <Switch
+            checked={st.modules.notes} onChange={(v) => set({ modules: { ...st.modules, notes: v } })}
+            disabled={!st.showNotes} note="“Sayfada göster” bölümünde Notlar kapalı"
+          >
+            Not alanı
+          </Switch>
         </div>
       )}
     </>

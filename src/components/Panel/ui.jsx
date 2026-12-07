@@ -5,10 +5,14 @@ export const Field = ({ label, children, className = '' }) => (
   </label>
 );
 
-export const Switch = ({ checked, onChange, children }) => (
-  <label className="switch">
-    <span>{children}</span>
-    <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+/** disabled: seçenek bu durumda sayfayı etkilemez (note nedenini söyler); info: açık anahtarın altında bilgi notu */
+export const Switch = ({ checked, onChange, children, disabled = false, note = '', info = '' }) => (
+  <label className={`switch${disabled ? ' off' : ''}`} title={disabled ? note : undefined}>
+    <span>
+      {children}
+      {(disabled ? note : info) && <small className="switch-note">{disabled ? note : info}</small>}
+    </span>
+    <input type="checkbox" checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} />
     <span className="track" aria-hidden="true" />
   </label>
 );

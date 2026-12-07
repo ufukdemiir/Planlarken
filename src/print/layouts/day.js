@@ -203,7 +203,7 @@ export const day = (sheet, ctx, box, page) => {
     y += habitRows * u * 1.9 + u;
   }
 
-  if (modules.notes && bottom - y > u * 4) {
+  if (modules.notes && ctx.rs.s.showNotes && bottom - y > u * 4) {
     y += heading(sheet, ctx, x, y, w, 'Notlar');
     const noteH = u * 1.9;
     looseNotes.forEach((n) => {

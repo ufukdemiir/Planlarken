@@ -157,7 +157,7 @@ const drawPage = (ctx, plan, info, number) => {
   const bottom = box.y + box.h - footerHeight(ctx);
   const area = { x: box.x, y: top, w: box.w, h: bottom - top };
 
-  const lines = plan.role === 'agenda' ? 0 : ctx.rs.s.writeArea;
+  const lines = plan.role === 'agenda' || !ctx.rs.s.showNotes ? 0 : ctx.rs.s.writeArea;
   if (lines > 0) {
     const step = lineStep(ctx);
     const headH = ctx.u * 1.7;

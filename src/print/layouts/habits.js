@@ -15,7 +15,7 @@ export const habits = (sheet, ctx, box, page) => {
   for (let i = 0; i < all.length; i += perBlock) blocks.push(all.slice(i, i + perBlock));
   const columns = Math.max(...blocks.map((b) => b.length));
 
-  const notesH = blocks.length > 2 ? 0 : Math.min(box.h * (portrait ? 0.2 : 0.16), u * 14);
+  const notesH = !ctx.rs.s.showNotes || blocks.length > 2 ? 0 : Math.min(box.h * (portrait ? 0.2 : 0.16), u * 14);
   const gap = u * 1.6;
   const blockH = (box.h - notesH - gap * (blocks.length - 1) - (notesH ? gap : 0)) / blocks.length;
   const labelW = Math.min(box.w * 0.26, u * 15);

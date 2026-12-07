@@ -52,25 +52,28 @@
     </script>
 
     <style>
-      /* İlk boyama: uygulama yüklenene kadar görünen sade iskelet */
+      /* İlk boyama: uygulama yüklenene kadar yalnızca zemin rengi. Tanıtım metni yok; hızlı yüklemede
+         hiçbir şey görünmez, yavaş bağlantıda 0,3 sn sonra küçük bir yükleniyor göstergesi belirir. */
       html, body { margin: 0; background: #FAF8F5; color: #1C1917; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }
       @media (prefers-color-scheme: dark) { html, body { background: #121214; color: #F4F4F5; } }
-      .boot { max-width: 720px; margin: 0 auto; padding: 72px 20px; }
-      .boot h1 { font-family: Georgia, serif; font-size: 34px; margin: 0 0 12px; }
-      .boot p { line-height: 1.6; opacity: .8; }
+      .boot { display: grid; place-items: center; min-height: 100vh; min-height: 100dvh; }
+      .boot span { font: 600 22px Georgia, serif; letter-spacing: .01em; opacity: 0; animation: boot-in .4s .3s forwards; }
+      @keyframes boot-in { to { opacity: .55; } }
+      @media (prefers-reduced-motion: reduce) { .boot span { animation-duration: .01s; } }
     </style>
   </head>
   <body>
-    <div id="root">
-      <main class="boot">
-        <h1>Planlarken</h1>
+    <div id="root"><main class="boot" aria-busy="true"><span>Planlarken</span></main></div>
+    <noscript>
+      <main style="max-width:720px;margin:0 auto;padding:72px 20px;line-height:1.6">
+        <h1 style="font-family:Georgia,serif">Planlarken</h1>
         <p>
           İstediğiniz zaman aralığını seçin, görevlerinizi tek satırla ekleyin; kâğıdı dolduran, baskıya hazır plan sayfanızı
           PDF olarak indirin. Tamamen ücretsiz, hesap gerektirmez ve veri saklamaz.
         </p>
-        <noscript><p><strong>Planlarken’in çalışması için tarayıcınızda JavaScript etkin olmalıdır.</strong></p></noscript>
+        <p><strong>Planlarken’in çalışması için tarayıcınızda JavaScript etkin olmalıdır.</strong></p>
       </main>
-    </div>
+    </noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
