@@ -6,6 +6,9 @@ import { THEMES, ACCENTS, FONTS, TEXT_SIZES, BORDER_STYLES, PATTERNS, defaultSty
 import { resolveView, showOptionApplies, SHOW_OPTION_NOTES } from '../../lib/views';
 import { holidaysBetween } from '../../lib/holidays';
 
+// Bu görünümler Notlar alanını kendileri çizer; yazma çizgisi sayısı 0 ise o alan kullanılır, > 0 ise onun yerine geçer
+const OWN_NOTES_VIEWS = ['day', 'days', 'habits'];
+
 export const DesignTab = ({ data, setData, today }) => {
   const st = { ...defaultStyle, ...data.style, modules: { ...defaultStyle.modules, ...data.style.modules } };
   const deferred = useDeferredValue(data);
@@ -105,7 +108,7 @@ export const DesignTab = ({ data, setData, today }) => {
             </select>
           </Field>
         </div>
-        <Field label={`Sayfa altına elle yazma çizgileri: ${!st.showNotes ? 'Notlar kapalı' : st.writeArea === 0 ? 'yok' : st.writeArea}`}>
+        <Field label={`Sayfa altına elle yazma çizgileri: ${!st.showNotes ? 'Notlar kapalı' : st.writeArea === 0 ? (OWN_NOTES_VIEWS.includes(view) ? 'otomatik' : 'yok') : st.writeArea}`}>
           <input
             type="range" min={0} max={12} step={1} value={st.writeArea} disabled={!st.showNotes}
             onChange={(e) => set({ writeArea: Number(e.target.value) })} className="range"
@@ -145,7 +148,7 @@ export const DesignTab = ({ data, setData, today }) => {
           <Switch checked={st.modules.habits} onChange={(v) => set({ modules: { ...st.modules, habits: v } })}>Alışkanlıklar</Switch>
           <Switch
             checked={st.modules.notes} onChange={(v) => set({ modules: { ...st.modules, notes: v } })}
-            disabled={!st.showNotes} note="“Sayfada göster” bölümünde Notlar kapalı"
+            disabled={!st.showNotes || st.writeArea > 0} note={st.showNotes ? 'Sayfa altı yazma çizgileri açık; Notlar alanı onlardan oluşuyor' : '“Sayfada göster” bölümünde Notlar kapalı'}
           >
             Not alanı
           </Switch>

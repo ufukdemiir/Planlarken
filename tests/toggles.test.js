@@ -72,3 +72,29 @@ test('her şablon her görünümde çizilir ve şablonlar birbirinden farklıdı
     }
   }
 });
+
+test('hiçbir sayfada birden fazla "Notlar" bölümü çizilmez', () => {
+  const ranges = { days: [['2027-01-01', '2027-01-03'], ['2026-12-28', '2027-01-10']] };
+  for (const view of Object.keys(VIEWS)) {
+    for (const [from, to] of ranges[view] || [RANGE[view]]) {
+      for (const writeArea of [0, 6]) {
+        for (const paper of ['A4', 'A5']) {
+          const doc = build(view, { writeArea }, { startDate: from, endDate: to, paper });
+          doc.pages.forEach((p, i) => {
+            const heads = p.sheet.ops.filter((o) => o.t === 'text' && o.s === 'Notlar').length;
+            assert.ok(heads <= 1, `${view} ${paper} yazmaÇizgisi=${writeArea} sayfa ${i + 1}: ${heads} adet "Notlar" başlığı`);
+          });
+        }
+      }
+    }
+  }
+});
+
+test('yazma çizgileri açıkken görünümün kendi Notlar alanının yerine geçer', () => {
+  for (const [view, meta] of [['day', {}], ['days', { startDate: '2027-01-01', endDate: '2027-01-03' }], ['habits', {}]]) {
+    const own = texts(build(view, { writeArea: 0 }, meta)).filter((t) => t === 'Notlar').length;
+    const manual = texts(build(view, { writeArea: 6 }, meta)).filter((t) => t === 'Notlar').length;
+    assert.equal(own, 1, `${view}: kendi Notlar alanı varsayılan olarak çizilmeli`);
+    assert.equal(manual, 1, `${view}: yazma çizgileri açıkken de tek Notlar alanı olmalı`);
+  }
+});

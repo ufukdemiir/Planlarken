@@ -135,7 +135,7 @@ export const timeline = (sheet, ctx, box, page) => {
   }));
   if (notes.length) {
     rows.push({
-      label: 'Notlar',
+      label: 'Tarihli notlar',
       shapes: [...notes].sort((a, b) => a.date.localeCompare(b.date))
         .map((n) => shape({ key: n.id, note: n, start: n.date, end: n.date, label: n.text }))
     });
